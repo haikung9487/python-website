@@ -494,73 +494,48 @@
     cursor: pointer;
   }
 
-  /* 側邊 PopCat 小彩蛋 */
+  /* 側邊 PopCat 無邊框去背雙圖彩蛋 */
   .popcat-widget {
     position: fixed;
-    right: 22px;
-    bottom: 22px;
+    right: 20px;
+    bottom: 18px;
     z-index: 900;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 10px 12px 8px;
-    background: #ffffff;
-    border: 2px solid var(--border-warm);
-    border-radius: 20px;
-    box-shadow: 0 12px 26px rgba(17, 24, 39, 0.12);
+    gap: 2px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    transition: transform 0.12s ease;
   }
 
   .popcat-widget:hover {
-    transform: translateY(-3px);
-    border-color: var(--primary);
-    box-shadow: 0 16px 30px rgba(234, 88, 12, 0.18);
+    transform: translateY(-3px) scale(1.03);
   }
 
   .popcat-widget.popping {
-    transform: scale(1.08) translateY(-4px);
-    background: var(--primary-soft);
-    border-color: var(--primary);
+    transform: scale(1.1) translateY(-4px);
   }
 
-  .popcat-svg {
-    width: 74px;
-    height: 74px;
+  .popcat-img {
+    width: 92px;
+    height: 92px;
+    object-fit: contain;
     display: block;
-    overflow: visible;
-  }
-
-  .popcat-mouth-open {
-    display: none;
-  }
-
-  .popcat-mouth-closed {
-    display: block;
-  }
-
-  .popcat-widget.popping .popcat-mouth-open {
-    display: block;
-  }
-
-  .popcat-widget.popping .popcat-mouth-closed {
-    display: none;
-  }
-
-  .popcat-label {
-    font-size: 11.5px;
-    font-weight: 900;
-    color: var(--primary-dark);
-    letter-spacing: 0.3px;
+    pointer-events: none;
   }
 
   .popcat-count {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--primary-dark);
+    text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9);
     font-variant-numeric: tabular-nums;
   }
 
@@ -568,12 +543,11 @@
     .popcat-widget {
       right: 12px;
       bottom: 12px;
-      padding: 8px 10px 6px;
     }
 
-    .popcat-svg {
-      width: 58px;
-      height: 58px;
+    .popcat-img {
+      width: 74px;
+      height: 74px;
     }
   }
 
@@ -834,36 +808,9 @@
   <button id="reopenBtn" class="reopen-btn" type="button" style="display:none;">再播一次上一筆全螢幕結算</button>
 </section>
 
-<!-- 側邊 PopCat 小彩蛋 -->
+<!-- 側邊 PopCat 無邊框雙圖彩蛋 -->
 <button id="popcatBtn" class="popcat-widget" type="button" aria-label="PopCat 彩蛋按鈕，點擊播放啵音效">
-  <svg class="popcat-svg" viewBox="0 0 100 100" aria-hidden="true">
-    <path d="M22 40 L16 14 L42 27 Z" fill="#f3efe6" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M24 35 L20 19 L36 28 Z" fill="#fbcfe8"/>
-    <path d="M78 40 L84 14 L58 27 Z" fill="#f3efe6" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M76 35 L80 19 L64 28 Z" fill="#fbcfe8"/>
-
-    <ellipse cx="50" cy="56" rx="35" ry="31" fill="#f3efe6" stroke="#1f2937" stroke-width="4"/>
-
-    <path d="M44 26 L47 36 L50 26 L53 36 L56 26" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-
-    <circle cx="36" cy="50" r="5" fill="#1f2937"/>
-    <circle cx="34.5" cy="48.5" r="1.8" fill="#ffffff"/>
-    <circle cx="64" cy="50" r="5" fill="#1f2937"/>
-    <circle cx="62.5" cy="48.5" r="1.8" fill="#ffffff"/>
-
-    <ellipse cx="26" cy="58" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.7"/>
-    <ellipse cx="74" cy="58" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.7"/>
-
-    <g class="popcat-mouth-closed">
-      <path d="M43 62 Q46.5 66 50 62 Q53.5 66 57 62" fill="none" stroke="#1f2937" stroke-width="3.2" stroke-linecap="round"/>
-    </g>
-
-    <g class="popcat-mouth-open">
-      <ellipse cx="50" cy="65" rx="9" ry="11" fill="#991b1b" stroke="#1f2937" stroke-width="3.2"/>
-      <ellipse cx="50" cy="70" rx="5.5" ry="4.5" fill="#fb7185"/>
-    </g>
-  </svg>
-  <span class="popcat-label">POP!</span>
+  <img id="popcatImg" class="popcat-img" src="./popcat-closed.png" alt="PopCat">
   <span id="popcatCount" class="popcat-count">0 下</span>
 </button>
 
@@ -1004,6 +951,9 @@
       </svg>`;
   }
 
+  const POPCAT_CLOSED_SRC = "./popcat-closed.png";
+  const POPCAT_OPEN_SRC = "./popcat-open.png";
+
   const MAX_HISTORY = 5;
   const STORAGE_KEY = "tdee_white_user_imgs_v1";
   const PROGRESS_DURATION_MS = 1100;
@@ -1017,6 +967,12 @@
   let popTimer = null;
   let cheatBannerTimer = null;
   let lastCheatTriggered = false;
+
+  // 預先載入兩張 PopCat 圖，避免第一次點擊時閃一下
+  const preloadClosed = new Image();
+  preloadClosed.src = POPCAT_CLOSED_SRC;
+  const preloadOpen = new Image();
+  preloadOpen.src = POPCAT_OPEN_SRC;
 
   function loadHistoryFromStorage() {
     try {
@@ -1262,21 +1218,39 @@
     });
   }
 
-  // PopCat 小彩蛋互動
+  // PopCat 無邊框雙圖彩蛋互動
   const popcatBtn = document.getElementById("popcatBtn");
+  const popcatImg = document.getElementById("popcatImg");
   const popcatCount = document.getElementById("popcatCount");
+
+  function setPopcatOpen(isOpen) {
+    popcatImg.src = isOpen ? POPCAT_OPEN_SRC : POPCAT_CLOSED_SRC;
+    popcatBtn.classList.toggle("popping", isOpen);
+  }
 
   popcatBtn.addEventListener("pointerdown", () => {
     unlockSafariAudio();
     popCount += 1;
     popcatCount.textContent = `${popCount} 下`;
-    popcatBtn.classList.add("popping");
+    setPopcatOpen(true);
     playPopCatSound(popCount);
 
     clearTimeout(popTimer);
     popTimer = setTimeout(() => {
-      popcatBtn.classList.remove("popping");
-    }, 150);
+      setPopcatOpen(false);
+    }, 180);
+  });
+
+  popcatBtn.addEventListener("pointerup", () => {
+    clearTimeout(popTimer);
+    popTimer = setTimeout(() => {
+      setPopcatOpen(false);
+    }, 90);
+  });
+
+  popcatBtn.addEventListener("pointerleave", () => {
+    clearTimeout(popTimer);
+    setPopcatOpen(false);
   });
 
   function triggerPop(el) {
