@@ -25,7 +25,7 @@
   body {
     margin: 0;
     min-height: 100vh;
-    padding: 28px 20px 72px;
+    padding: 28px 20px 96px;
     background: var(--bg);
     font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, sans-serif;
     color: var(--text);
@@ -91,6 +91,31 @@
 
   .sound-btn:active {
     transform: scale(0.96);
+  }
+
+  /* 三個 67 作弊彩蛋橫幅 */
+  .cheat-banner {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translate(-50%, -140%);
+    z-index: 10000;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 2.5px solid #ef4444;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-size: 15px;
+    font-weight: 900;
+    box-shadow: 0 14px 30px rgba(220, 38, 38, 0.24);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.2s ease;
+  }
+
+  .cheat-banner.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
   }
 
   /* 左右雙欄主版面 */
@@ -469,6 +494,89 @@
     cursor: pointer;
   }
 
+  /* 側邊 PopCat 小彩蛋 */
+  .popcat-widget {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 12px 8px;
+    background: #ffffff;
+    border: 2px solid var(--border-warm);
+    border-radius: 20px;
+    box-shadow: 0 12px 26px rgba(17, 24, 39, 0.12);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+
+  .popcat-widget:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary);
+    box-shadow: 0 16px 30px rgba(234, 88, 12, 0.18);
+  }
+
+  .popcat-widget.popping {
+    transform: scale(1.08) translateY(-4px);
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+
+  .popcat-svg {
+    width: 74px;
+    height: 74px;
+    display: block;
+    overflow: visible;
+  }
+
+  .popcat-mouth-open {
+    display: none;
+  }
+
+  .popcat-mouth-closed {
+    display: block;
+  }
+
+  .popcat-widget.popping .popcat-mouth-open {
+    display: block;
+  }
+
+  .popcat-widget.popping .popcat-mouth-closed {
+    display: none;
+  }
+
+  .popcat-label {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: var(--primary-dark);
+    letter-spacing: 0.3px;
+  }
+
+  .popcat-count {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 640px) {
+    .popcat-widget {
+      right: 12px;
+      bottom: 12px;
+      padding: 8px 10px 6px;
+    }
+
+    .popcat-svg {
+      width: 58px;
+      height: 58px;
+    }
+  }
+
   /* 全螢幕結算動畫舞台 */
   .fullscreen-stage {
     position: fixed;
@@ -638,6 +746,12 @@
 </head>
 <body>
 
+<audio id="cheatAudio" src="./cheat.mp3" preload="auto"></audio>
+
+<div id="cheatBanner" class="cheat-banner" role="status" aria-live="polite">
+  🚨 連續三個 67！作弊作弊！！
+</div>
+
 <div class="top-bar">
   <div class="top-title-wrap">
     <span class="brand-pill" aria-hidden="true">🔥</span>
@@ -719,6 +833,39 @@
   <p id="historyEmpty" class="history-empty">尚無任何查詢紀錄，輸入資料並按下上方結算按鈕就會出現在這裡。</p>
   <button id="reopenBtn" class="reopen-btn" type="button" style="display:none;">再播一次上一筆全螢幕結算</button>
 </section>
+
+<!-- 側邊 PopCat 小彩蛋 -->
+<button id="popcatBtn" class="popcat-widget" type="button" aria-label="PopCat 彩蛋按鈕，點擊播放啵音效">
+  <svg class="popcat-svg" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M22 40 L16 14 L42 27 Z" fill="#f3efe6" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M24 35 L20 19 L36 28 Z" fill="#fbcfe8"/>
+    <path d="M78 40 L84 14 L58 27 Z" fill="#f3efe6" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M76 35 L80 19 L64 28 Z" fill="#fbcfe8"/>
+
+    <ellipse cx="50" cy="56" rx="35" ry="31" fill="#f3efe6" stroke="#1f2937" stroke-width="4"/>
+
+    <path d="M44 26 L47 36 L50 26 L53 36 L56 26" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <circle cx="36" cy="50" r="5" fill="#1f2937"/>
+    <circle cx="34.5" cy="48.5" r="1.8" fill="#ffffff"/>
+    <circle cx="64" cy="50" r="5" fill="#1f2937"/>
+    <circle cx="62.5" cy="48.5" r="1.8" fill="#ffffff"/>
+
+    <ellipse cx="26" cy="58" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.7"/>
+    <ellipse cx="74" cy="58" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.7"/>
+
+    <g class="popcat-mouth-closed">
+      <path d="M43 62 Q46.5 66 50 62 Q53.5 66 57 62" fill="none" stroke="#1f2937" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+
+    <g class="popcat-mouth-open">
+      <ellipse cx="50" cy="65" rx="9" ry="11" fill="#991b1b" stroke="#1f2937" stroke-width="3.2"/>
+      <ellipse cx="50" cy="70" rx="5.5" ry="4.5" fill="#fb7185"/>
+    </g>
+  </svg>
+  <span class="popcat-label">POP!</span>
+  <span id="popcatCount" class="popcat-count">0 下</span>
+</button>
 
 <!-- 全螢幕結算動畫舞台 -->
 <div id="fullscreenStage" class="fullscreen-stage" role="dialog" aria-modal="true" aria-label="全螢幕結算動畫">
@@ -866,6 +1013,10 @@
   let isSoundOn = true;
   let audioCtx = null;
   let lastResult = null;
+  let popCount = 0;
+  let popTimer = null;
+  let cheatBannerTimer = null;
+  let lastCheatTriggered = false;
 
   function loadHistoryFromStorage() {
     try {
@@ -943,6 +1094,74 @@
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + duration + 0.02);
+  }
+
+  function playFallbackCheatSound() {
+    const bursts = [0, 0.14, 0.34, 0.48];
+    bursts.forEach((t, idx) => {
+      const high = idx % 2 === 1;
+      playTone(high ? 740 : 620, high ? 520 : 440, 0.11, "sawtooth", 0.22, t);
+      playTone(high ? 370 : 310, high ? 260 : 220, 0.11, "square", 0.12, t);
+    });
+
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("作弊作弊！");
+        utter.lang = "zh-TW";
+        utter.rate = 1.25;
+        utter.pitch = 1.3;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }
+  }
+
+  function playCheatAudio() {
+    if (!isSoundOn) return;
+    const cheatAudio = document.getElementById("cheatAudio");
+    if (!cheatAudio) {
+      playFallbackCheatSound();
+      return;
+    }
+    cheatAudio.currentTime = 0;
+    const playPromise = cheatAudio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        playFallbackCheatSound();
+      });
+    }
+  }
+
+  const cheatBanner = document.getElementById("cheatBanner");
+
+  function checkTriple67Cheat(forcePlay = false) {
+    const age = parseFloat(document.getElementById("age").value);
+    const height = parseFloat(document.getElementById("height").value);
+    const weight = parseFloat(document.getElementById("weight").value);
+
+    const isTriple67 = age === 67 && height === 67 && weight === 67;
+    if (!isTriple67) {
+      lastCheatTriggered = false;
+      return false;
+    }
+
+    if (forcePlay || !lastCheatTriggered) {
+      lastCheatTriggered = true;
+      unlockSafariAudio();
+      playCheatAudio();
+      cheatBanner.classList.add("show");
+      clearTimeout(cheatBannerTimer);
+      cheatBannerTimer = setTimeout(() => {
+        cheatBanner.classList.remove("show");
+      }, 2400);
+    }
+    return true;
+  }
+
+  function playPopCatSound(count) {
+    const pitchBoost = Math.min(1.45, 1 + (count % 12) * 0.035);
+    playTone(340 * pitchBoost, 760 * pitchBoost, 0.095, "sine", 0.26, 0);
+    playTone(520 * pitchBoost, 980 * pitchBoost, 0.055, "triangle", 0.12, 0.015);
   }
 
   function playSlip() {
@@ -1043,6 +1262,23 @@
     });
   }
 
+  // PopCat 小彩蛋互動
+  const popcatBtn = document.getElementById("popcatBtn");
+  const popcatCount = document.getElementById("popcatCount");
+
+  popcatBtn.addEventListener("pointerdown", () => {
+    unlockSafariAudio();
+    popCount += 1;
+    popcatCount.textContent = `${popCount} 下`;
+    popcatBtn.classList.add("popping");
+    playPopCatSound(popCount);
+
+    clearTimeout(popTimer);
+    popTimer = setTimeout(() => {
+      popcatBtn.classList.remove("popping");
+    }, 150);
+  });
+
   function triggerPop(el) {
     el.classList.remove("pop-input");
     void el.offsetWidth;
@@ -1069,7 +1305,10 @@
     el.addEventListener("input", () => {
       triggerPop(el);
       updateRangeHints();
-      playTone(170, 75, 0.1, "sine", 0.18, 0);
+      const cheated = checkTriple67Cheat(false);
+      if (!cheated) {
+        playTone(170, 75, 0.1, "sine", 0.18, 0);
+      }
     });
   });
 
@@ -1261,6 +1500,7 @@
     const errorEl = document.getElementById("errorMsg");
 
     updateRangeHints();
+    checkTriple67Cheat(true);
 
     if (
       Number.isNaN(age) || Number.isNaN(height) || Number.isNaN(weight) ||
