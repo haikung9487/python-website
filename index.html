@@ -884,48 +884,65 @@
     } catch {}
   }
 
-  async function ensureAudioReady() {
+  function unlockSafariAudio() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) {
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    const buffer = audioCtx.createBuffer(1, 1, 22050);
+    const source = audioCtx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audioCtx.destination);
+    source.start(0);
+  }
+
+  document.addEventListener("pointerdown", unlockSafariAudio, { once: true });
+  document.addEventListener("keydown", unlockSafariAudio, { once: true });
+
+  function getAudioContext() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     if (!audioCtx) {
       audioCtx = new Ctx();
     }
     if (audioCtx.state === "suspended") {
-      try {
-        await audioCtx.resume();
-      } catch {}
+      audioCtx.resume();
     }
     return audioCtx;
   }
 
   const soundToggle = document.getElementById("soundToggle");
-  soundToggle.addEventListener("click", async () => {
+  soundToggle.addEventListener("click", () => {
+    unlockSafariAudio();
     isSoundOn = !isSoundOn;
     soundToggle.textContent = isSoundOn ? "🔊 音效：開" : "🔇 音效：關";
     if (isSoundOn) {
-      await ensureAudioReady();
       playTone(523.25, 783.99, 0.14, "triangle", 0.2, 0);
     }
   });
 
   function playTone(startFreq, endFreq, duration, type = "sine", volume = 0.2, delay = 0) {
     if (!isSoundOn) return;
-    ensureAudioReady().then((ctx) => {
-      if (!ctx) return;
-      const now = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(startFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), now + duration);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(volume, now + Math.min(0.025, duration * 0.25));
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
-    });
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), now + duration);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + Math.min(0.025, duration * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
   }
 
   function playSlip() {
@@ -1078,6 +1095,7 @@
         `<span class="act-mult">× ${info.multiplier}</span>`;
 
       btn.addEventListener("click", () => {
+        unlockSafariAudio();
         selectedActivity = key;
         triggerPop(btn);
         playTone(523.25, 783.99, 0.12, "triangle", 0.18, 0);
@@ -1129,6 +1147,7 @@
   }
 
   document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+    unlockSafariAudio();
     historyRecords = [];
     saveHistoryToStorage(historyRecords);
     renderHistory();
@@ -1182,9 +1201,7 @@
 
     void stageEl.offsetWidth;
     stageEl.classList.add("active");
-    ensureAudioReady().then(() => {
-      playProgressStartTheme(data.choice);
-    });
+    playProgressStartTheme(data.choice);
 
     const percent = Math.min(100, Math.max(15, Math.round((data.TDEE / 3500) * 100)));
     requestAnimationFrame(() => {
@@ -1231,8 +1248,8 @@
     requestAnimationFrame(roll);
   }
 
-  async function handleCalculate() {
-    await ensureAudioReady();
+  function handleCalculate() {
+    unlockSafariAudio();
 
     const rawName = document.getElementById("userName").value.trim();
     const name = rawName || "路人A";
@@ -1296,8 +1313,8 @@
 
   closeStageBtn.addEventListener("click", closeFullscreenStage);
 
-  document.getElementById("reopenBtn").addEventListener("click", async () => {
-    await ensureAudioReady();
+  document.getElementById("reopenBtn").addEventListener("click", () => {
+    unlockSafariAudio();
     if (lastResult) runFullscreenSettlement(lastResult);
   });
 
