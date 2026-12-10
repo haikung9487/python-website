@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TDEE 每日總熱量消耗計算系統</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --card: #ffffff;
+    --soft: #fafafa;
+    --primary: #ea580c;
+    --primary-dark: #9a3412;
+    --primary-soft: #fff7ed;
+    --border: #e5e7eb;
+    --border-warm: #fdba74;
+    --text: #1f2937;
+    --text-muted: #6b7280;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 28px 20px 72px;
+    background: var(--bg);
+    font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, sans-serif;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .top-bar {
+    width: 100%;
+    max-width: 1140px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 6px 4px;
+  }
+
+  .top-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fb923c, #ea580c);
+    color: #fff;
+    font-size: 18px;
+    box-shadow: 0 6px 14px rgba(234, 88, 12, 0.22);
+  }
+
+  .top-bar h1 {
+    font-size: 23px;
+    margin: 0;
+    color: var(--primary-dark);
+    font-weight: 900;
+    letter-spacing: 0.3px;
+  }
+
+  .sound-btn {
+    border: 2px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .sound-btn:hover {
+    background: var(--primary-soft);
+    border-color: var(--border-warm);
+    color: var(--primary-dark);
+  }
+
+  .sound-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* 左右雙欄主版面 */
+  .workspace {
+    width: 100%;
+    max-width: 1140px;
+    display: grid;
+    grid-template-columns: minmax(380px, 1.05fr) minmax(420px, 1.15fr);
+    gap: 26px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 880px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 24px 26px;
+    box-shadow: 0 10px 28px rgba(17, 24, 39, 0.05);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 放大的 BMR / TDEE 說明 */
+  .top-note {
+    background: var(--primary-soft);
+    border: 1.5px solid var(--border-warm);
+    border-left: 5px solid var(--primary);
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    font-size: 15px;
+    line-height: 1.62;
+    color: #1f2937;
+  }
+
+  .top-note strong {
+    color: var(--primary-dark);
+    font-size: 16.5px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group:last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    display: block;
+    font-weight: 800;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #1f2937;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 15px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    background: #ffffff;
+    color: var(--text);
+    transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  /* 生理性別底色固定為純白 */
+  select#gender,
+  select#gender:focus,
+  select#gender:hover {
+    background-color: #ffffff;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.12);
+  }
+
+  .pop-input {
+    animation: inputPop 0.16s ease;
+  }
+
+  @keyframes inputPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+
+  .selected-badge {
+    margin-top: auto;
+    padding-top: 14px;
+  }
+
+  .selected-badge-box {
+    background: var(--soft);
+    border: 1.5px dashed var(--border-warm);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .range-hint {
+    color: #b45309;
+    background: #fef3c7;
+    border: 1.5px solid #fcd34d;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    margin-top: 6px;
+  }
+
+  .range-hint:empty {
+    display: none;
+  }
+
+  /* 右欄：1~5 級活動程度卡片 */
+  .activity-panel h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--primary-dark);
+  }
+
+  .activity-sub {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .activity-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .act-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    padding: 10px 14px;
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .act-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-warm);
+    box-shadow: 0 8px 18px rgba(17, 24, 39, 0.06);
+  }
+
+  .act-card.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    box-shadow: 0 8px 20px rgba(234, 88, 12, 0.14);
+  }
+
+  /* 清晰活動程度插畫框 */
+  .scene-thumb {
+    width: 82px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .scene-thumb svg {
+    width: 78px;
+    height: 56px;
+    display: block;
+  }
+
+  .act-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .act-title {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .act-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.42;
+  }
+
+  .act-mult {
+    flex-shrink: 0;
+    background: var(--soft);
+    color: var(--primary-dark);
+    border: 1.5px solid var(--border-warm);
+    font-weight: 900;
+    font-size: 13px;
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  .act-card.active .act-mult {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  /* 底下置中放大結算按鈕區 */
+  .bottom-action {
+    width: 100%;
+    max-width: 1140px;
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .calc-btn {
+    width: 100%;
+    max-width: 600px;
+    padding: 18px 28px;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 52%, #dc2626 100%);
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 12px 26px rgba(234, 88, 12, 0.28);
+    transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  }
+
+  .calc-btn:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+  }
+
+  .calc-btn:active {
+    transform: translateY(2px);
+  }
+
+  .error-msg {
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 8px;
+    min-height: 18px;
+    text-align: center;
+  }
+
+  /* 查詢紀錄區 */
+  .history-panel {
+    width: 100%;
+    max-width: 1140px;
+    margin-top: 14px;
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 20px 24px;
+    box-shadow: 0 10px 28px rgba(17, 24, 39, 0.05);
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .history-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--primary-dark);
+  }
+
+  .clear-btn {
+    border: 1.5px solid var(--border);
+    background: var(--soft);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .clear-btn:hover {
+    background: var(--primary-soft);
+    border-color: var(--border-warm);
+  }
+
+  .history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .history-item {
+    background: var(--soft);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    display: grid;
+    grid-template-columns: 102px 68px 66px 86px 90px 102px 1fr;
+    gap: 8px;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .history-item span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .history-item .h-tdee {
+    font-weight: 900;
+    color: var(--primary);
+    text-align: right;
+  }
+
+  @media (max-width: 760px) {
+    .history-item {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+    }
+
+    .history-item .h-tdee {
+      text-align: left;
+    }
+  }
+
+  .history-empty {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .reopen-btn {
+    margin-top: 14px;
+    width: 100%;
+    max-width: 360px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    border: 1.5px solid var(--border-warm);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  /* 全螢幕結算動畫舞台 */
+  .fullscreen-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(17, 24, 39, 0.88);
+    color: #ffffff;
+  }
+
+  .fullscreen-stage.active {
+    display: flex;
+    animation: stageFadeIn 0.22s ease-out;
+  }
+
+  @keyframes stageFadeIn {
+    from { opacity: 0; transform: scale(1.03); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .stage-box {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    background: #ffffff;
+    color: var(--text);
+    border: 2px solid var(--border-warm);
+    border-radius: 26px;
+    padding: 34px 24px 30px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .stage-user {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+  }
+
+  /* 角色在結算最後一秒才蹦出來 */
+  .stage-char-slot {
+    width: 124px;
+    height: 124px;
+    margin: 0 auto 10px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 2px solid var(--border-warm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.2);
+    visibility: hidden;
+  }
+
+  .stage-char-slot.pop-out {
+    visibility: visible;
+    animation: charPopBounce 0.42s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+  }
+
+  @keyframes charPopBounce {
+    0% { opacity: 0; transform: scale(0.2); }
+    65% { opacity: 1; transform: scale(1.16); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .stage-char-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .stage-char-slot svg {
+    width: 96px;
+    height: 96px;
+    display: block;
+  }
+
+  .stage-char-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    min-height: 22px;
+    margin-bottom: 8px;
+  }
+
+  /* 放大的 BMR 與 TDEE 字級 */
+  .stage-bmr {
+    font-size: 20px;
+    font-weight: 800;
+    color: #374151;
+    margin-bottom: 8px;
+  }
+
+  .stage-tdee-row {
+    margin: 8px 0 18px;
+    color: var(--primary);
+  }
+
+  .stage-tdee-tag {
+    display: block;
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--primary-dark);
+    margin-bottom: 2px;
+  }
+
+  .stage-score {
+    font-size: clamp(54px, 12vw, 88px);
+    font-weight: 900;
+    line-height: 1.05;
+  }
+
+  .stage-bar-bg {
+    width: 100%;
+    height: 22px;
+    background: #f3f4f6;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .stage-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #fb923c, #ea580c, #dc2626);
+    transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stage-msg {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1f2937;
+    min-height: 26px;
+    margin-bottom: 20px;
+  }
+
+  .close-stage-btn {
+    padding: 11px 24px;
+    font-size: 15px;
+    font-weight: 800;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fb923c, #ea580c);
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(234, 88, 12, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .close-stage-btn.ready {
+    opacity: 1;
+    pointer-events: auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-title-wrap">
+    <span class="brand-pill" aria-hidden="true">🔥</span>
+    <h1>TDEE 每日總熱量消耗計算系統</h1>
+  </div>
+  <button id="soundToggle" class="sound-btn" type="button">🔊 音效：開</button>
+</div>
+
+<div class="workspace">
+  <!-- 左欄：BMR 說明＋基本資料 -->
+  <div class="panel">
+    <div class="top-note">
+      <strong>BMR（基礎代謝率）：</strong>身體在完全安靜休息時，維持呼吸、心跳與體溫等基本機能所需的每日最低熱量。
+    </div>
+
+    <div class="form-group">
+      <label for="userName">名字（選填）</label>
+      <input id="userName" class="sound-input calc-enter" type="text" maxlength="20" placeholder="未填預設為路人A">
+    </div>
+
+    <div class="form-group">
+      <label for="gender">生理性別（男／女）</label>
+      <select id="gender" class="sound-change">
+        <option value="男">男</option>
+        <option value="女">女</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="age">年齡（歲）</label>
+      <input id="age" class="sound-input calc-enter" type="number" min="1" max="120" step="any" placeholder="例如：22">
+      <div id="ageHint" class="range-hint"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="height">身高（cm）</label>
+      <input id="height" class="sound-input calc-enter" type="number" min="1" max="300" step="any" placeholder="例如：170">
+      <div id="heightHint" class="range-hint"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="weight">體重（kg）</label>
+      <input id="weight" class="sound-input calc-enter" type="number" min="1" max="350" step="any" placeholder="例如：65">
+      <div id="weightHint" class="range-hint"></div>
+    </div>
+
+    <div class="selected-badge">
+      <div id="selectedActivityBadge" class="selected-badge-box">
+        目前選擇：1. 幾乎不運動（× 1.2）
+      </div>
+    </div>
+  </div>
+
+  <!-- 右欄：TDEE 說明＋1~5 級活動程度卡片 -->
+  <aside class="panel activity-panel">
+    <div class="top-note">
+      <strong>TDEE（每日總熱量消耗）：</strong>由 BMR 乘上日常活動係數得出，代表一天實際消耗的總熱量參考值。
+    </div>
+
+    <h2>點選日常活動程度</h2>
+    <p class="activity-sub">點選下方任一卡片切換倍率；結算到最後一秒時，對應角色才會蹦出來。</p>
+    <div id="activityCards" class="activity-cards"></div>
+  </aside>
+</div>
+
+<!-- 底下置中放大結算按鈕 -->
+<div class="bottom-action">
+  <button id="calcBtn" class="calc-btn" type="button">🔥 咚！開始結算 TDEE（Enter）</button>
+  <div id="errorMsg" class="error-msg"></div>
+</div>
+
+<!-- 查詢紀錄區 -->
+<section class="history-panel" aria-label="查詢歷史紀錄">
+  <div class="history-header">
+    <h2>最近查詢紀錄（最多 5 筆）</h2>
+    <button id="clearHistoryBtn" class="clear-btn" type="button">清除紀錄</button>
+  </div>
+  <ul id="historyList" class="history-list"></ul>
+  <p id="historyEmpty" class="history-empty">尚無任何查詢紀錄，輸入資料並按下上方結算按鈕就會出現在這裡。</p>
+  <button id="reopenBtn" class="reopen-btn" type="button" style="display:none;">再播一次上一筆全螢幕結算</button>
+</section>
+
+<!-- 全螢幕結算動畫舞台 -->
+<div id="fullscreenStage" class="fullscreen-stage" role="dialog" aria-modal="true" aria-label="全螢幕結算動畫">
+  <div class="stage-box">
+    <div id="stageUser" class="stage-user">路人A</div>
+    <div id="stageCharSlot" class="stage-char-slot"></div>
+    <div id="stageCharLabel" class="stage-char-label">正在計算每日消耗...</div>
+    <div id="stageBmr" class="stage-bmr">BMR 基礎代謝率：0.0 大卡</div>
+    <div class="stage-tdee-row">
+      <span class="stage-tdee-tag">TDEE 每日總熱量消耗</span>
+      <span id="stageScore" class="stage-score">0</span> <span style="font-size:24px;">大卡</span>
+    </div>
+    <div class="stage-bar-bg">
+      <div id="stageBarFill" class="stage-bar-fill"></div>
+    </div>
+    <div id="stageMsg" class="stage-msg">計算進度進行中...</div>
+    <button id="closeStageBtn" class="close-stage-btn" type="button">回到表單繼續挑戰（Esc）</button>
+  </div>
+</div>
+
+<script>
+  // 將 5 張角色圖片與 index.html 放在同一資料夾（或修改下方 imgSrc 檔名），結算最後一秒會直接顯示你的圖片；
+  // 若找不到圖檔，會自動顯示不破圖的備用角色圖。
+  const ACTIVITY_LEVELS = {
+    "1": {
+      title: "1. 幾乎不運動",
+      desc: "長時間坐著辦公、上課或滑手機，幾乎沒有額外運動",
+      multiplier: 1.2,
+      imgSrc: "./image_327963.png",
+      charName: "灰怪角色",
+      msg: "靜態日常模式，穩穩維持每日熱量平衡。",
+      sceneSvg: `
+        <svg viewBox="0 0 84 60" fill="none">
+          <rect x="8" y="37" width="38" height="4" rx="2" fill="#9ca3af"/>
+          <rect x="13" y="41" width="4" height="12" fill="#6b7280"/>
+          <rect x="38" y="41" width="4" height="12" fill="#6b7280"/>
+          <rect x="17" y="19" width="18" height="14" rx="2" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+          <rect x="24" y="33" width="4" height="4" fill="#64748b"/>
+          <circle cx="61" cy="19" r="5" fill="#fdba74"/>
+          <path d="M55 26h12v12H55z" fill="#fb923c" rx="3"/>
+          <path d="M55 38h10l5 12" stroke="#374151" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`
+    },
+    "2": {
+      title: "2. 每週運動 1~3 天",
+      desc: "每週約 1～3 天散步、遛狗、伸展或做輕鬆的輕度運動",
+      multiplier: 1.375,
+      imgSrc: "./image_327982.png",
+      charName: "紫怪角色",
+      msg: "輕度活動節奏，日常消耗穩步提升。",
+      sceneSvg: `
+        <svg viewBox="0 0 84 60" fill="none">
+          <line x1="6" y1="52" x2="78" y2="52" stroke="#d1d5db" stroke-width="2"/>
+          <circle cx="23" cy="15" r="5" fill="#fdba74"/>
+          <path d="M18 22h10v15H18z" fill="#34d399" rx="3"/>
+          <path d="M20 37l-3 15M26 37l4 15" stroke="#374151" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="47" cy="43" rx="8.5" ry="5" fill="#a16207"/>
+          <circle cx="56" cy="39" r="4" fill="#a16207"/>
+          <path d="M41 43v9M52 43v9" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="68" cy="21" r="8.5" fill="#86efac"/>
+          <rect x="66.5" y="29.5" width="3" height="22.5" fill="#92400e"/>
+        </svg>`
+    },
+    "3": {
+      title: "3. 每週運動 3~5 天",
+      desc: "每週約 3～5 天騎單車、快走、慢跑或規律健身運動",
+      multiplier: 1.55,
+      imgSrc: "./image_3279a5.png",
+      charName: "綠怪角色",
+      msg: "規律運動節奏，每日熱量消耗穩定。",
+      sceneSvg: `
+        <svg viewBox="0 0 84 60" fill="none">
+          <circle cx="24" cy="43" r="9.5" stroke="#374151" stroke-width="3"/>
+          <circle cx="58" cy="43" r="9.5" stroke="#374151" stroke-width="3"/>
+          <path d="M24 43l15-12h15l4 12M39 31l-4-10" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="46" cy="12" r="4.5" fill="#fdba74"/>
+          <path d="M41 18h9l-4 12" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`
+    },
+    "4": {
+      title: "4. 每週運動 6~7 天",
+      desc: "幾乎每天運動（每週 6～7 天），進行跑步、重訓或高強度訓練",
+      multiplier: 1.72,
+      imgSrc: "./image_3279c2.png",
+      charName: "藍怪角色",
+      msg: "高頻率活動狀態，每日能量消耗較高。",
+      sceneSvg: `
+        <svg viewBox="0 0 84 60" fill="none">
+          <line x1="6" y1="52" x2="78" y2="52" stroke="#d1d5db" stroke-width="2"/>
+          <circle cx="25" cy="14" r="4.5" fill="#fdba74"/>
+          <path d="M21 20h9l-3 14" stroke="#ea580c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 34l-8 17M27 34l9 9l-2 8" stroke="#374151" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="57" cy="14" r="4.5" fill="#fdba74"/>
+          <rect x="52" y="20" width="10" height="15" rx="2.5" fill="#f97316"/>
+          <line x1="45" y1="16" x2="69" y2="16" stroke="#374151" stroke-width="2.5"/>
+          <rect x="43" y="12" width="3" height="8" rx="1" fill="#374151"/>
+          <rect x="68" y="12" width="3" height="8" rx="1" fill="#374151"/>
+        </svg>`
+    },
+    "5": {
+      title: "5. 長時間運動或體力勞動",
+      desc: "每天長時間高強度訓練，或從事搬運、工地、餐飲久站等體力勞動",
+      multiplier: 1.9,
+      imgSrc: "./image_3279df.png",
+      charName: "橘怪角色",
+      msg: "高強度活動或勞動模式，每日熱量消耗最高。",
+      sceneSvg: `
+        <svg viewBox="0 0 84 60" fill="none">
+          <line x1="6" y1="52" x2="78" y2="52" stroke="#d1d5db" stroke-width="2"/>
+          <circle cx="40" cy="14" r="5" fill="#fdba74"/>
+          <rect x="34" y="20" width="12" height="15" rx="3" fill="#dc2626"/>
+          <path d="M34 23l-13-6M46 23l13-6" stroke="#fdba74" stroke-width="3" stroke-linecap="round"/>
+          <rect x="16" y="11" width="4" height="11" rx="1.5" fill="#1f2937"/>
+          <rect x="62" y="11" width="4" height="11" rx="1.5" fill="#1f2937"/>
+          <path d="M36 35l-6 17M44 35l6 17" stroke="#374151" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+    }
+  };
+
+  function getFallbackCharacterSvg(choice) {
+    const palette = {
+      "1": { main: "#6b7280", accent: "#ec4899" },
+      "2": { main: "#a855f7", accent: "#facc15" },
+      "3": { main: "#16a34a", accent: "#2563eb" },
+      "4": { main: "#38bdf8", accent: "#ec4899" },
+      "5": { main: "#ea580c", accent: "#facc15" }
+    }[choice] || { main: "#ea580c", accent: "#facc15" };
+
+    return `
+      <svg viewBox="0 0 80 80" fill="none">
+        <circle cx="40" cy="43" r="24" fill="${palette.main}"/>
+        <circle cx="32" cy="38" r="4.5" fill="#ffffff"/>
+        <circle cx="48" cy="38" r="4.5" fill="#ffffff"/>
+        <circle cx="32" cy="38" r="2" fill="${palette.accent}"/>
+        <circle cx="48" cy="38" r="2" fill="${palette.accent}"/>
+        <path d="M31 52q9 7 18 0" stroke="${palette.accent}" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M24 18l-5-8M40 16v-8M56 18l5-8" stroke="${palette.accent}" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+  }
+
+  const MAX_HISTORY = 5;
+  const STORAGE_KEY = "tdee_white_user_imgs_v1";
+  const PROGRESS_DURATION_MS = 1100;
+
+  let selectedActivity = "1";
+  let historyRecords = loadHistoryFromStorage();
+  let isSoundOn = true;
+  let audioCtx = null;
+  let lastResult = null;
+
+  function loadHistoryFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistoryToStorage(records) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records.slice(0, MAX_HISTORY)));
+    } catch {}
+  }
+
+  function getAudioContext() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  const soundToggle = document.getElementById("soundToggle");
+  soundToggle.addEventListener("click", () => {
+    isSoundOn = !isSoundOn;
+    soundToggle.textContent = isSoundOn ? "🔊 音效：開" : "🔇 音效：關";
+    if (isSoundOn) playTone(523.25, 783.99, 0.14, "triangle", 0.2, 0);
+  });
+
+  function playTone(startFreq, endFreq, duration, type = "sine", volume = 0.2, delay = 0) {
+    if (!isSoundOn) return;
+    const ctx = getAudioContext();
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), now + duration);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + Math.min(0.025, duration * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playSlip() {
+    playTone(920, 220, 0.35, "triangle", 0.22, 0);
+    playTone(330, 523.25, 0.22, "sine", 0.16, 0.28);
+  }
+
+  function playProgressStartTheme(choice) {
+    const baseShift = choice === "5" ? 1.122 : choice === "4" ? 1.059 : 1.0;
+    const climbNotes = [261.63, 329.63, 392.0, 493.88, 523.25, 659.25];
+    climbNotes.forEach((f, idx) => {
+      playTone(f * baseShift, f * baseShift * 1.015, 0.22, "triangle", 0.16, idx * 0.15);
+    });
+    [0, 0.28, 0.56, 0.84].forEach((t, i) => {
+      playTone(110 + i * 12, 48, 0.22, "sine", 0.26, t);
+    });
+  }
+
+  function playLv1PositiveLong() {
+    const melody = [
+      { f: 261.63, t: 0.0, d: 0.28 },
+      { f: 329.63, t: 0.25, d: 0.28 },
+      { f: 392.0,  t: 0.50, d: 0.30 },
+      { f: 523.25, t: 0.78, d: 0.45 },
+      { f: 659.25, t: 1.15, d: 0.75 }
+    ];
+    melody.forEach((n) => {
+      playTone(n.f, n.f * 1.01, n.d, "triangle", 0.2, n.t);
+      playTone(n.f * 0.5, n.f * 0.5, n.d * 1.1, "sine", 0.12, n.t);
+    });
+  }
+
+  function playLv2PositiveLong() {
+    const notes = [
+      { f: 293.66, t: 0.0,  d: 0.24 },
+      { f: 369.99, t: 0.20, d: 0.24 },
+      { f: 440.0,  t: 0.40, d: 0.26 },
+      { f: 587.33, t: 0.65, d: 0.35 },
+      { f: 739.99, t: 0.98, d: 0.35 },
+      { f: 880.0,  t: 1.30, d: 0.80 }
+    ];
+    notes.forEach((n) => {
+      playTone(n.f, n.f * 1.02, n.d, "triangle", 0.22, n.t);
+      playTone(n.f * 1.5, n.f * 1.5, n.d * 0.85, "sine", 0.1, n.t + 0.03);
+    });
+  }
+
+  function playLv3PositiveLong() {
+    playTone(130.81, 46, 0.28, "sine", 0.34, 0.0);
+    playTone(130.81, 46, 0.28, "sine", 0.34, 0.24);
+    const fanfare = [
+      { f: 392.0,  t: 0.0,  d: 0.22 },
+      { f: 523.25, t: 0.22, d: 0.22 },
+      { f: 659.25, t: 0.44, d: 0.24 },
+      { f: 783.99, t: 0.68, d: 0.32 },
+      { f: 659.25, t: 1.00, d: 0.22 },
+      { f: 783.99, t: 1.22, d: 0.26 },
+      { f: 1046.5, t: 1.48, d: 0.85 }
+    ];
+    fanfare.forEach((n) => {
+      playTone(n.f, n.f * 1.015, n.d, "sawtooth", 0.16, n.t);
+      playTone(n.f * 0.5, n.f * 0.5, n.d, "triangle", 0.16, n.t);
+    });
+  }
+
+  function playLv4PositiveLong() {
+    playTone(110, 42, 0.32, "sine", 0.38, 0.0);
+    const arp = [440, 554.37, 659.25, 880, 1108.73, 880, 1108.73, 1318.51, 1760];
+    arp.forEach((f, idx) => {
+      const t = idx * 0.14;
+      const dur = idx === arp.length - 1 ? 1.15 : 0.24;
+      playTone(f, f * 1.02, dur, "sawtooth", 0.16, t);
+      playTone(f * 0.5, f * 0.5, dur, "triangle", 0.15, t);
+    });
+    playTone(146.83, 52, 0.35, "sine", 0.36, 1.12);
+  }
+
+  function playLv5PositiveLong() {
+    playTone(98.0, 38, 0.45, "sine", 0.4, 0.0);
+    playTone(146.83, 48, 0.38, "triangle", 0.32, 0.22);
+    const anthem = [
+      { f: 392.0,  t: 0.0,  d: 0.22 },
+      { f: 523.25, t: 0.20, d: 0.22 },
+      { f: 659.25, t: 0.40, d: 0.24 },
+      { f: 783.99, t: 0.62, d: 0.28 },
+      { f: 1046.5, t: 0.88, d: 0.34 },
+      { f: 987.77, t: 1.20, d: 0.22 },
+      { f: 1046.5, t: 1.42, d: 0.28 },
+      { f: 1318.51, t: 1.70, d: 1.15 }
+    ];
+    anthem.forEach((n) => {
+      playTone(n.f, n.f * 1.02, n.d, "sawtooth", 0.18, n.t);
+      playTone(n.f * 0.5, n.f * 0.5, n.d, "triangle", 0.16, n.t);
+    });
+    const gongChord = [261.63, 392.0, 523.25, 659.25, 783.99];
+    gongChord.forEach((f, idx) => {
+      playTone(f, f * 0.985, 2.3, idx % 2 === 0 ? "sine" : "triangle", 0.16 / (idx * 0.4 + 1), 0.55);
+    });
+  }
+
+  function triggerPop(el) {
+    el.classList.remove("pop-input");
+    void el.offsetWidth;
+    el.classList.add("pop-input");
+  }
+
+  function updateRangeHints() {
+    const age = parseFloat(document.getElementById("age").value);
+    const height = parseFloat(document.getElementById("height").value);
+    const weight = parseFloat(document.getElementById("weight").value);
+
+    document.getElementById("ageHint").textContent =
+      (!Number.isNaN(age) && age > 0 && (age < 10 || age > 100))
+        ? "提醒：年齡偏離常見 10～100 歲範圍，仍可照常計算。" : "";
+    document.getElementById("heightHint").textContent =
+      (!Number.isNaN(height) && height > 0 && (height < 100 || height > 230))
+        ? "提醒：身高偏離常見 100～230 cm 範圍（請確認是否輸入公分）。" : "";
+    document.getElementById("weightHint").textContent =
+      (!Number.isNaN(weight) && weight > 0 && (weight < 25 || weight > 250))
+        ? "提醒：體重偏離常見 25～250 kg 範圍，仍可照常計算。" : "";
+  }
+
+  document.querySelectorAll(".sound-input").forEach((el) => {
+    el.addEventListener("input", () => {
+      triggerPop(el);
+      updateRangeHints();
+      playTone(170, 75, 0.1, "sine", 0.18, 0);
+    });
+  });
+
+  document.querySelectorAll(".sound-change").forEach((el) => {
+    el.addEventListener("change", () => {
+      triggerPop(el);
+      playTone(587.33, 880, 0.12, "triangle", 0.16, 0);
+    });
+  });
+
+  function renderActivityCards() {
+    const container = document.getElementById("activityCards");
+    const badge = document.getElementById("selectedActivityBadge");
+    container.innerHTML = "";
+
+    Object.entries(ACTIVITY_LEVELS).forEach(([key, info]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "act-card" + (selectedActivity === key ? " active" : "");
+      btn.innerHTML =
+        `<div class="scene-thumb">${info.sceneSvg}</div>` +
+        `<div class="act-info"><div class="act-title">${info.title}</div><div class="act-desc">${info.desc}</div></div>` +
+        `<span class="act-mult">× ${info.multiplier}</span>`;
+
+      btn.addEventListener("click", () => {
+        selectedActivity = key;
+        triggerPop(btn);
+        playTone(523.25, 783.99, 0.12, "triangle", 0.18, 0);
+        renderActivityCards();
+      });
+
+      container.appendChild(btn);
+    });
+
+    const cur = ACTIVITY_LEVELS[selectedActivity];
+    badge.textContent = `目前選擇：${cur.title}（× ${cur.multiplier}）`;
+  }
+
+  function calculateTDEE(gender, age, height, weight, multiplier) {
+    const genderValue = gender === "男" ? 1 : 0;
+    const BMR = weight * 9.99 + height * 6.25 - age * 4.92 + (genderValue * 166 - 161);
+    const TDEE = BMR * multiplier;
+    return { BMR, TDEE };
+  }
+
+  function renderHistory() {
+    const listEl = document.getElementById("historyList");
+    const emptyEl = document.getElementById("historyEmpty");
+    const reopenBtn = document.getElementById("reopenBtn");
+
+    listEl.innerHTML = "";
+    if (historyRecords.length === 0) {
+      emptyEl.style.display = "block";
+      reopenBtn.style.display = "none";
+      return;
+    }
+
+    emptyEl.style.display = "none";
+    reopenBtn.style.display = lastResult ? "inline-block" : "none";
+
+    historyRecords.forEach((rec) => {
+      const li = document.createElement("li");
+      li.className = "history-item";
+      li.innerHTML =
+        `<span>名字:${rec.name}</span>` +
+        `<span>性別:${rec.gender}</span>` +
+        `<span>年齡:${rec.age}</span>` +
+        `<span>身高:${rec.height}cm</span>` +
+        `<span>體重:${rec.weight}kg</span>` +
+        `<span>BMR:${rec.bmr}</span>` +
+        `<span class="h-tdee">TDEE:${rec.tdee}</span>`;
+      listEl.appendChild(li);
+    });
+  }
+
+  document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+    historyRecords = [];
+    saveHistoryToStorage(historyRecords);
+    renderHistory();
+    playTone(523.25, 392.0, 0.12, "triangle", 0.14, 0);
+  });
+
+  // 全螢幕結算流程：先跑進度與數字，最後一秒對應角色圖片才蹦出來
+  const stageEl = document.getElementById("fullscreenStage");
+  const closeStageBtn = document.getElementById("closeStageBtn");
+
+  function closeFullscreenStage() {
+    stageEl.classList.remove("active");
+  }
+
+  function renderCharacterIntoSlot(slotEl, choice, info) {
+    slotEl.innerHTML = "";
+    if (!info.imgSrc) {
+      slotEl.innerHTML = getFallbackCharacterSvg(choice);
+      return;
+    }
+
+    const img = document.createElement("img");
+    img.src = info.imgSrc;
+    img.alt = info.charName;
+    img.addEventListener("error", () => {
+      slotEl.innerHTML = getFallbackCharacterSvg(choice);
+    }, { once: true });
+    slotEl.appendChild(img);
+  }
+
+  function runFullscreenSettlement(data) {
+    const info = ACTIVITY_LEVELS[data.choice];
+    const userEl = document.getElementById("stageUser");
+    const charSlotEl = document.getElementById("stageCharSlot");
+    const charLabelEl = document.getElementById("stageCharLabel");
+    const bmrEl = document.getElementById("stageBmr");
+    const scoreEl = document.getElementById("stageScore");
+    const barFillEl = document.getElementById("stageBarFill");
+    const msgEl = document.getElementById("stageMsg");
+
+    stageEl.classList.remove("active");
+    charSlotEl.classList.remove("pop-out");
+    charSlotEl.innerHTML = "";
+    closeStageBtn.classList.remove("ready");
+    barFillEl.style.transition = "none";
+    barFillEl.style.width = "0%";
+
+    userEl.textContent = `名字：${data.name}`;
+    charLabelEl.textContent = "結算進行中...";
+    bmrEl.textContent = `BMR 基礎代謝率：${data.BMR.toFixed(2)} 大卡`;
+    msgEl.textContent = "正在計算每日總熱量消耗...";
+
+    void stageEl.offsetWidth;
+    stageEl.classList.add("active");
+    playProgressStartTheme(data.choice);
+
+    const percent = Math.min(100, Math.max(15, Math.round((data.TDEE / 3500) * 100)));
+    requestAnimationFrame(() => {
+      barFillEl.style.transition = `width ${PROGRESS_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+      barFillEl.style.width = percent + "%";
+    });
+
+    const start = performance.now();
+    let popped = false;
+
+    function roll(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / PROGRESS_DURATION_MS, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      scoreEl.textContent = (eased * data.TDEE).toFixed(1);
+
+      // 結算最後一秒（進度達 75% 以上）讓對應角色蹦出來
+      if (!popped && progress >= 0.75) {
+        popped = true;
+        renderCharacterIntoSlot(charSlotEl, data.choice, info);
+        charSlotEl.classList.add("pop-out");
+        charLabelEl.textContent = `${info.title} · ${info.charName}`;
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(roll);
+      } else {
+        scoreEl.textContent = data.TDEE.toFixed(2);
+        if (!popped) {
+          renderCharacterIntoSlot(charSlotEl, data.choice, info);
+          charSlotEl.classList.add("pop-out");
+        }
+        charLabelEl.textContent = `${info.title} · ${info.charName}`;
+        msgEl.textContent = `${data.name}：${info.msg}`;
+        closeStageBtn.classList.add("ready");
+
+        if (data.choice === "1") playLv1PositiveLong();
+        else if (data.choice === "2") playLv2PositiveLong();
+        else if (data.choice === "3") playLv3PositiveLong();
+        else if (data.choice === "4") playLv4PositiveLong();
+        else playLv5PositiveLong();
+      }
+    }
+
+    requestAnimationFrame(roll);
+  }
+
+  function handleCalculate() {
+    const rawName = document.getElementById("userName").value.trim();
+    const name = rawName || "路人A";
+    const gender = document.getElementById("gender").value;
+    const age = parseFloat(document.getElementById("age").value);
+    const height = parseFloat(document.getElementById("height").value);
+    const weight = parseFloat(document.getElementById("weight").value);
+    const choice = selectedActivity;
+    const errorEl = document.getElementById("errorMsg");
+
+    updateRangeHints();
+
+    if (
+      Number.isNaN(age) || Number.isNaN(height) || Number.isNaN(weight) ||
+      age <= 0 || height <= 0 || weight <= 0
+    ) {
+      errorEl.textContent = "請先輸入大於 0 的有效年齡、身高與體重！";
+      playSlip();
+      return;
+    }
+    errorEl.textContent = "";
+
+    const { title, multiplier } = ACTIVITY_LEVELS[choice];
+    const { BMR, TDEE } = calculateTDEE(gender, age, height, weight, multiplier);
+
+    historyRecords.unshift({
+      name,
+      gender,
+      age: Number.isInteger(age) ? age : age.toFixed(1),
+      height,
+      weight,
+      bmr: BMR.toFixed(1),
+      tdee: TDEE.toFixed(1)
+    });
+    if (historyRecords.length > MAX_HISTORY) {
+      historyRecords = historyRecords.slice(0, MAX_HISTORY);
+    }
+    saveHistoryToStorage(historyRecords);
+
+    lastResult = { name, choice, title, BMR, TDEE };
+    renderHistory();
+    runFullscreenSettlement(lastResult);
+  }
+
+  document.getElementById("calcBtn").addEventListener("click", handleCalculate);
+
+  document.querySelectorAll(".calc-enter").forEach((el) => {
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleCalculate();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && stageEl.classList.contains("active")) {
+      closeFullscreenStage();
+    }
+  });
+
+  closeStageBtn.addEventListener("click", closeFullscreenStage);
+
+  document.getElementById("reopenBtn").addEventListener("click", () => {
+    if (lastResult) runFullscreenSettlement(lastResult);
+  });
+
+  renderActivityCards();
+  renderHistory();
+</script>
+
+</body>
+</html>
