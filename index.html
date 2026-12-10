@@ -93,21 +93,24 @@
     transform: scale(0.96);
   }
 
-  /* 三個 67 作弊彩蛋橫幅 */
+  /* 三個 67 作弊彩蛋橫幅（含晨辰圖片） */
   .cheat-banner {
     position: fixed;
     top: 18px;
     left: 50%;
-    transform: translate(-50%, -140%);
+    transform: translate(-50%, -160%);
     z-index: 10000;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
     background: #fef2f2;
     color: #991b1b;
     border: 2.5px solid #ef4444;
-    border-radius: 999px;
-    padding: 10px 22px;
-    font-size: 15px;
+    border-radius: 22px;
+    padding: 10px 20px 10px 12px;
+    font-size: 16px;
     font-weight: 900;
-    box-shadow: 0 14px 30px rgba(220, 38, 38, 0.24);
+    box-shadow: 0 14px 30px rgba(220, 38, 38, 0.26);
     opacity: 0;
     pointer-events: none;
     transition: transform 0.25s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.2s ease;
@@ -116,6 +119,16 @@
   .cheat-banner.show {
     transform: translate(-50%, 0);
     opacity: 1;
+  }
+
+  .cheat-img {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 2px solid #fca5a5;
+    background: #ffffff;
+    flex-shrink: 0;
   }
 
   /* 左右雙欄主版面 */
@@ -723,7 +736,8 @@
 <audio id="cheatAudio" src="./cheat.mp3" preload="auto"></audio>
 
 <div id="cheatBanner" class="cheat-banner" role="status" aria-live="polite">
-  🚨 連續三個 67！作弊作弊！！
+  <img id="cheatImg" class="cheat-img" src="./chenchen.png" alt="晨辰">
+  <span>🚨 連續三個 67！作弊作弊！！</span>
 </div>
 
 <div class="top-bar">
@@ -953,6 +967,7 @@
 
   const POPCAT_CLOSED_SRC = "./popcat-closed.png";
   const POPCAT_OPEN_SRC = "./popcat-open.png";
+  const CHEAT_IMG_SRC = "./chenchen.png";
 
   const MAX_HISTORY = 5;
   const STORAGE_KEY = "tdee_white_user_imgs_v1";
@@ -968,11 +983,13 @@
   let cheatBannerTimer = null;
   let lastCheatTriggered = false;
 
-  // 預先載入兩張 PopCat 圖，避免第一次點擊時閃一下
+  // 預先載入圖片，避免首次觸發時閃一下
   const preloadClosed = new Image();
   preloadClosed.src = POPCAT_CLOSED_SRC;
   const preloadOpen = new Image();
   preloadOpen.src = POPCAT_OPEN_SRC;
+  const preloadCheatImg = new Image();
+  preloadCheatImg.src = CHEAT_IMG_SRC;
 
   function loadHistoryFromStorage() {
     try {
@@ -1089,6 +1106,11 @@
   }
 
   const cheatBanner = document.getElementById("cheatBanner");
+  const cheatImg = document.getElementById("cheatImg");
+
+  cheatImg.addEventListener("error", () => {
+    cheatImg.style.display = "none";
+  }, { once: true });
 
   function checkTriple67Cheat(forcePlay = false) {
     const age = parseFloat(document.getElementById("age").value);
@@ -1109,7 +1131,7 @@
       clearTimeout(cheatBannerTimer);
       cheatBannerTimer = setTimeout(() => {
         cheatBanner.classList.remove("show");
-      }, 2400);
+      }, 2800);
     }
     return true;
   }
