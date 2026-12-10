@@ -93,42 +93,28 @@
     transform: scale(0.96);
   }
 
-  /* 三個 67 作弊彩蛋橫幅（含晨辰圖片） */
-  .cheat-banner {
+  /* 只跳出晨辰圖片本身 */
+  .chenchen-img-float {
     position: fixed;
-    top: 18px;
+    top: 84px;
     left: 50%;
-    transform: translate(-50%, -160%);
+    transform: translate(-50%, -20px) scale(0.92);
     z-index: 10000;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    background: #fef2f2;
-    color: #991b1b;
-    border: 2.5px solid #ef4444;
-    border-radius: 22px;
-    padding: 10px 20px 10px 12px;
-    font-size: 16px;
-    font-weight: 900;
-    box-shadow: 0 14px 30px rgba(220, 38, 38, 0.26);
+    width: min(380px, 84vw);
+    max-height: 280px;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
     opacity: 0;
     pointer-events: none;
-    transition: transform 0.25s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.2s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1.3, 0.36, 1), opacity 0.2s ease;
   }
 
-  .cheat-banner.show {
-    transform: translate(-50%, 0);
+  .chenchen-img-float.show {
+    transform: translate(-50%, 0) scale(1);
     opacity: 1;
-  }
-
-  .cheat-img {
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-    object-fit: cover;
-    border: 2px solid #fca5a5;
-    background: #ffffff;
-    flex-shrink: 0;
+    pointer-events: auto;
   }
 
   /* 左右雙欄主版面 */
@@ -157,7 +143,6 @@
     flex-direction: column;
   }
 
-  /* 放大的 BMR / TDEE 說明 */
   .top-note {
     background: var(--primary-soft);
     border: 1.5px solid var(--border-warm);
@@ -203,7 +188,6 @@
     transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   }
 
-  /* 生理性別底色固定為純白 */
   select#gender,
   select#gender:focus,
   select#gender:hover {
@@ -255,7 +239,6 @@
     display: none;
   }
 
-  /* 右欄：1~5 級活動程度卡片 */
   .activity-panel h2 {
     margin: 0 0 4px;
     font-size: 18px;
@@ -301,7 +284,6 @@
     box-shadow: 0 8px 20px rgba(234, 88, 12, 0.14);
   }
 
-  /* 清晰活動程度插畫框 */
   .scene-thumb {
     width: 82px;
     height: 60px;
@@ -356,7 +338,6 @@
     border-color: transparent;
   }
 
-  /* 底下置中放大結算按鈕區 */
   .bottom-action {
     width: 100%;
     max-width: 1140px;
@@ -400,7 +381,6 @@
     text-align: center;
   }
 
-  /* 查詢紀錄區 */
   .history-panel {
     width: 100%;
     max-width: 1140px;
@@ -507,7 +487,6 @@
     cursor: pointer;
   }
 
-  /* 側邊 PopCat 無邊框雙圖彩蛋 */
   .popcat-widget {
     position: fixed;
     right: 20px;
@@ -564,7 +543,6 @@
     }
   }
 
-  /* 全螢幕結算動畫舞台 */
   .fullscreen-stage {
     position: fixed;
     inset: 0;
@@ -607,7 +585,6 @@
     margin-bottom: 10px;
   }
 
-  /* 角色在結算最後一秒才蹦出來 */
   .stage-char-slot {
     width: 124px;
     height: 124px;
@@ -656,7 +633,6 @@
     margin-bottom: 8px;
   }
 
-  /* 放大的 BMR 與 TDEE 字級 */
   .stage-bmr {
     font-size: 20px;
     font-weight: 800;
@@ -735,10 +711,7 @@
 
 <audio id="cheatAudio" src="./cheat.mp3" preload="auto"></audio>
 
-<div id="cheatBanner" class="cheat-banner" role="status" aria-live="polite">
-  <img id="cheatImg" class="cheat-img" src="./chenchen.png" alt="晨辰">
-  <span>🚨 連續三個 67！作弊作弊！！</span>
-</div>
+<img id="chenchenImg" class="chenchen-img-float" src="./chenchen.png" alt="沉沉">
 
 <div class="top-bar">
   <div class="top-title-wrap">
@@ -749,7 +722,6 @@
 </div>
 
 <div class="workspace">
-  <!-- 左欄：BMR 說明＋基本資料 -->
   <div class="panel">
     <div class="top-note">
       <strong>BMR（基礎代謝率）：</strong>身體在完全安靜休息時，維持呼吸、心跳與體溫等基本機能所需的每日最低熱量。
@@ -793,7 +765,6 @@
     </div>
   </div>
 
-  <!-- 右欄：TDEE 說明＋1~5 級活動程度卡片 -->
   <aside class="panel activity-panel">
     <div class="top-note">
       <strong>TDEE（每日總熱量消耗）：</strong>由 BMR 乘上日常活動係數得出，代表一天實際消耗的總熱量參考值。
@@ -805,13 +776,11 @@
   </aside>
 </div>
 
-<!-- 底下置中放大結算按鈕 -->
 <div class="bottom-action">
   <button id="calcBtn" class="calc-btn" type="button">🔥 咚！開始結算 TDEE（Enter）</button>
   <div id="errorMsg" class="error-msg"></div>
 </div>
 
-<!-- 查詢紀錄區 -->
 <section class="history-panel" aria-label="查詢歷史紀錄">
   <div class="history-header">
     <h2>最近查詢紀錄（最多 5 筆）</h2>
@@ -822,13 +791,11 @@
   <button id="reopenBtn" class="reopen-btn" type="button" style="display:none;">再播一次上一筆全螢幕結算</button>
 </section>
 
-<!-- 側邊 PopCat 無邊框雙圖彩蛋 -->
 <button id="popcatBtn" class="popcat-widget" type="button" aria-label="PopCat 彩蛋按鈕，點擊播放啵音效">
   <img id="popcatImg" class="popcat-img" src="./popcat-closed.png" alt="PopCat">
   <span id="popcatCount" class="popcat-count">0 下</span>
 </button>
 
-<!-- 全螢幕結算動畫舞台 -->
 <div id="fullscreenStage" class="fullscreen-stage" role="dialog" aria-modal="true" aria-label="全螢幕結算動畫">
   <div class="stage-box">
     <div id="stageUser" class="stage-user">路人A</div>
@@ -967,7 +934,7 @@
 
   const POPCAT_CLOSED_SRC = "./popcat-closed.png";
   const POPCAT_OPEN_SRC = "./popcat-open.png";
-  const CHEAT_IMG_SRC = "./chenchen.png";
+  const CHENCHEN_IMG_SRC = "./chenchen.png";
 
   const MAX_HISTORY = 5;
   const STORAGE_KEY = "tdee_white_user_imgs_v1";
@@ -980,16 +947,15 @@
   let lastResult = null;
   let popCount = 0;
   let popTimer = null;
-  let cheatBannerTimer = null;
-  let lastCheatTriggered = false;
+  let chenchenTimer = null;
+  let last67Triggered = false;
 
-  // 預先載入圖片，避免首次觸發時閃一下
   const preloadClosed = new Image();
   preloadClosed.src = POPCAT_CLOSED_SRC;
   const preloadOpen = new Image();
   preloadOpen.src = POPCAT_OPEN_SRC;
-  const preloadCheatImg = new Image();
-  preloadCheatImg.src = CHEAT_IMG_SRC;
+  const preloadChenchenImg = new Image();
+  preloadChenchenImg.src = CHENCHEN_IMG_SRC;
 
   function loadHistoryFromStorage() {
     try {
@@ -1069,69 +1035,49 @@
     osc.stop(now + duration + 0.02);
   }
 
-  function playFallbackCheatSound() {
-    const bursts = [0, 0.14, 0.34, 0.48];
-    bursts.forEach((t, idx) => {
-      const high = idx % 2 === 1;
-      playTone(high ? 740 : 620, high ? 520 : 440, 0.11, "sawtooth", 0.22, t);
-      playTone(high ? 370 : 310, high ? 260 : 220, 0.11, "square", 0.12, t);
-    });
-
-    if ("speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance("作弊作弊！");
-        utter.lang = "zh-TW";
-        utter.rate = 1.25;
-        utter.pitch = 1.3;
-        window.speechSynthesis.speak(utter);
-      } catch {}
-    }
-  }
-
   function playCheatAudio() {
     if (!isSoundOn) return;
     const cheatAudio = document.getElementById("cheatAudio");
-    if (!cheatAudio) {
-      playFallbackCheatSound();
-      return;
-    }
+    if (!cheatAudio) return;
     cheatAudio.currentTime = 0;
     const playPromise = cheatAudio.play();
     if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        playFallbackCheatSound();
-      });
+      playPromise.catch(() => {});
     }
   }
 
-  const cheatBanner = document.getElementById("cheatBanner");
-  const cheatImg = document.getElementById("cheatImg");
+  const chenchenImg = document.getElementById("chenchenImg");
 
-  cheatImg.addEventListener("error", () => {
-    cheatImg.style.display = "none";
-  }, { once: true });
+  function hideChenchenImg() {
+    chenchenImg.classList.remove("show");
+  }
 
-  function checkTriple67Cheat(forcePlay = false) {
+  chenchenImg.addEventListener("click", hideChenchenImg);
+
+  function showChenchenImg() {
+    chenchenImg.classList.add("show");
+    clearTimeout(chenchenTimer);
+    chenchenTimer = setTimeout(() => {
+      hideChenchenImg();
+    }, 3200);
+  }
+
+  function checkTriple67Chenchen(forcePlay = false) {
     const age = parseFloat(document.getElementById("age").value);
     const height = parseFloat(document.getElementById("height").value);
     const weight = parseFloat(document.getElementById("weight").value);
 
     const isTriple67 = age === 67 && height === 67 && weight === 67;
     if (!isTriple67) {
-      lastCheatTriggered = false;
+      last67Triggered = false;
       return false;
     }
 
-    if (forcePlay || !lastCheatTriggered) {
-      lastCheatTriggered = true;
+    if (forcePlay || !last67Triggered) {
+      last67Triggered = true;
       unlockSafariAudio();
       playCheatAudio();
-      cheatBanner.classList.add("show");
-      clearTimeout(cheatBannerTimer);
-      cheatBannerTimer = setTimeout(() => {
-        cheatBanner.classList.remove("show");
-      }, 2800);
+      showChenchenImg();
     }
     return true;
   }
@@ -1240,7 +1186,6 @@
     });
   }
 
-  // PopCat 無邊框雙圖彩蛋互動
   const popcatBtn = document.getElementById("popcatBtn");
   const popcatImg = document.getElementById("popcatImg");
   const popcatCount = document.getElementById("popcatCount");
@@ -1301,8 +1246,8 @@
     el.addEventListener("input", () => {
       triggerPop(el);
       updateRangeHints();
-      const cheated = checkTriple67Cheat(false);
-      if (!cheated) {
+      const triggered = checkTriple67Chenchen(false);
+      if (!triggered) {
         playTone(170, 75, 0.1, "sine", 0.18, 0);
       }
     });
@@ -1496,7 +1441,7 @@
     const errorEl = document.getElementById("errorMsg");
 
     updateRangeHints();
-    checkTriple67Cheat(true);
+    checkTriple67Chenchen(true);
 
     if (
       Number.isNaN(age) || Number.isNaN(height) || Number.isNaN(weight) ||
@@ -1542,8 +1487,11 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && stageEl.classList.contains("active")) {
-      closeFullscreenStage();
+    if (e.key === "Escape") {
+      hideChenchenImg();
+      if (stageEl.classList.contains("active")) {
+        closeFullscreenStage();
+      }
     }
   });
 
